@@ -184,27 +184,30 @@ const verifyPayment = async ({
     }
   }
 
-  const emailResult = await emailService
+  // Run after response — don't block the success screen on SMTP or Sheets.
+  emailService
     .sendEnrollmentConfirmation({ customer, webinar, transaction })
+    .then((emailResult) => {
+      if (!emailResult.sent) {
+        console.warn(`Email not delivered to ${customer.email} — reason: ${emailResult.reason}`);
+      }
+    })
     .catch((err) => {
       console.error('Confirmation email failed:', err.message);
-      return { sent: false, reason: 'send_failed' };
     });
 
-  if (!emailResult.sent) {
-    console.warn(`Email not delivered to ${customer.email} — reason: ${emailResult.reason}`);
-  }
-
-  const sheetsResult = await googleSheetsService
+  googleSheetsService
     .appendRegistration({ customer, webinar, transaction, enrollment })
+    .then((sheetsResult) => {
+      if (!sheetsResult.logged) {
+        console.warn(
+          `Google Sheets not updated for ${customer.email} — reason: ${sheetsResult.reason}`
+        );
+      }
+    })
     .catch((err) => {
       console.error('Google Sheets log failed:', err.message);
-      return { logged: false, reason: 'log_failed' };
     });
-
-  if (!sheetsResult.logged) {
-    console.warn(`Google Sheets not updated for ${customer.email} — reason: ${sheetsResult.reason}`);
-  }
 
   return {
     customer,
