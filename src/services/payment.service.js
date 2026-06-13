@@ -72,9 +72,6 @@ const verifyPayment = async ({
   fullName,
   email,
   phone,
-  city,
-  state,
-  country,
   razorpay_order_id,
   razorpay_payment_id,
   razorpay_signature,
@@ -147,9 +144,6 @@ const verifyPayment = async ({
     fullName,
     email,
     phone: normalizedPhone,
-    city,
-    state,
-    country,
   });
 
   transaction.customerId = customer._id;

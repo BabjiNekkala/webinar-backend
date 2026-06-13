@@ -21,9 +21,6 @@ const appendRegistration = async ({ customer, webinar, transaction, enrollment }
       fullName: customer.fullName,
       email: customer.email,
       phone: customer.phone,
-      city: customer.city || '',
-      state: customer.state || '',
-      country: customer.country || 'India',
       webinarTitle: webinar.title,
       webinarDate: webinar.webinarDate
         ? new Date(webinar.webinarDate).toISOString()

@@ -18,9 +18,6 @@ const customerDetailsValidation = [
     .withMessage('Phone is required')
     .matches(/^(\+91[\s-]?)?[6-9]\d{9}$/)
     .withMessage('Please provide a valid 10-digit Indian mobile number'),
-  body('city').optional().trim(),
-  body('state').optional().trim(),
-  body('country').optional().trim(),
 ];
 
 const createOrderValidation = [

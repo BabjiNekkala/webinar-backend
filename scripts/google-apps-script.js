@@ -20,9 +20,6 @@ function setupHeaders() {
       'Full Name',
       'Email',
       'Phone',
-      'City',
-      'State',
-      'Country',
       'Webinar Title',
       'Webinar Date',
       'Webinar Time',
@@ -34,7 +31,7 @@ function setupHeaders() {
       'Razorpay Payment ID',
       'Enrollment Date',
     ]);
-    sheet.getRange(1, 1, 1, 17).setFontWeight('bold');
+    sheet.getRange(1, 1, 1, 14).setFontWeight('bold');
   }
 }
 
@@ -52,9 +49,6 @@ function doPost(e) {
       data.fullName || '',
       data.email || '',
       data.phone || '',
-      data.city || '',
-      data.state || '',
-      data.country || '',
       data.webinarTitle || '',
       data.webinarDate || '',
       data.webinarTime || '',

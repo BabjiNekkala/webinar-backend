@@ -7,7 +7,7 @@ const findCustomerByEmailOrPhone = async (email, phone) => {
   });
 };
 
-const upsertCustomer = async ({ fullName, email, phone, city, state, country }) => {
+const upsertCustomer = async ({ fullName, email, phone }) => {
   const normalizedEmail = email.toLowerCase();
   const existingCustomer = await findCustomerByEmailOrPhone(normalizedEmail, phone);
 
@@ -15,10 +15,6 @@ const upsertCustomer = async ({ fullName, email, phone, city, state, country }) 
     existingCustomer.fullName = fullName;
     existingCustomer.email = normalizedEmail;
     existingCustomer.phone = phone;
-
-    if (city) existingCustomer.city = city;
-    if (state) existingCustomer.state = state;
-    if (country) existingCustomer.country = country;
 
     await existingCustomer.save();
     return existingCustomer;
@@ -28,9 +24,6 @@ const upsertCustomer = async ({ fullName, email, phone, city, state, country }) 
     fullName,
     email: normalizedEmail,
     phone,
-    city: city || '',
-    state: state || '',
-    country: country || '',
   });
 };
 
