@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "Webinar Enrollment API",
+    "description": "Production-ready API for webinar enrollment with Razorpay payments",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "webinarId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webinars",
+      "item": [
+        {
+          "name": "Create Webinar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Masterclass on Node.js\",\n  \"description\": \"Learn production-ready Node.js backend development\",\n  \"thumbnailUrl\": \"https://example.com/thumbnail.jpg\",\n  \"speakerName\": \"John Doe\",\n  \"webinarDate\": \"2026-07-15T00:00:00.000Z\",\n  \"webinarTime\": \"18:00 IST\",\n  \"duration\": 90,\n  \"price\": 999,\n  \"currency\": \"INR\",\n  \"meetingLink\": \"https://zoom.us/j/123456789\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/webinars"
+          }
+        },
+        {
+          "name": "Get All Webinars",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/webinars?activeOnly=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "webinars"],
+              "query": [{ "key": "activeOnly", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "Get Webinar by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/webinars/{{webinarId}}"
+          }
+        },
+        {
+          "name": "Update Webinar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1499,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/webinars/{{webinarId}}"
+          }
+        },
+        {
+          "name": "Delete Webinar",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/webinars/{{webinarId}}"
+          }
+        },
+        {
+          "name": "Get Webinar Access",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"webinarId\": \"{{webinarId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/webinars/access"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('orderId', json.data.orderId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"webinarId\": \"{{webinarId}}\",\n  \"fullName\": \"Jane Smith\",\n  \"email\": \"jane@example.com\",\n  \"phone\": \"9876543210\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/create-order"
+          }
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"webinarId\": \"{{webinarId}}\",\n  \"fullName\": \"Jane Smith\",\n  \"email\": \"jane@example.com\",\n  \"phone\": \"9876543210\",\n  \"razorpay_order_id\": \"{{orderId}}\",\n  \"razorpay_payment_id\": \"pay_XXXXXXXXXXXXXX\",\n  \"razorpay_signature\": \"signature_from_razorpay_checkout\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Get Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/customers?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "email", "value": "jane@example.com", "disabled": true },
+                { "key": "phone", "value": "9876543210", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Get Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "webinarId", "value": "{{webinarId}}", "disabled": true },
+                { "key": "paymentStatus", "value": "paid", "disabled": true },
+                { "key": "startDate", "value": "2026-01-01T00:00:00.000Z", "disabled": true },
+                { "key": "endDate", "value": "2026-12-31T23:59:59.999Z", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enrollments",
+      "item": [
+        {
+          "name": "Get Enrollments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "enrollments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "webinarId", "value": "{{webinarId}}", "disabled": true },
+                { "key": "customerId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
