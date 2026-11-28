@@ -2,6 +2,7 @@ const express = require('express');
 const webinarController = require('../controllers/webinar.controller');
 const validate = require('../middleware/validate');
 const { accessLimiter } = require('../middleware/rateLimiter');
+const { requireAdmin } = require('../middleware/requireAdmin');
 const {
   createWebinarValidation,
   updateWebinarValidation,
@@ -11,7 +12,7 @@ const {
 
 const router = express.Router();
 
-router.post('/', createWebinarValidation, validate, webinarController.createWebinar);
+router.post('/', requireAdmin, createWebinarValidation, validate, webinarController.createWebinar);
 router.get('/', webinarController.getWebinars);
 router.post(
   '/access',
@@ -21,7 +22,7 @@ router.post(
   webinarController.getWebinarAccess
 );
 router.get('/:id', webinarIdParam, validate, webinarController.getWebinarById);
-router.put('/:id', updateWebinarValidation, validate, webinarController.updateWebinar);
-router.delete('/:id', webinarIdParam, validate, webinarController.deleteWebinar);
+router.put('/:id', requireAdmin, updateWebinarValidation, validate, webinarController.updateWebinar);
+router.delete('/:id', requireAdmin, webinarIdParam, validate, webinarController.deleteWebinar);
 
 module.exports = router;

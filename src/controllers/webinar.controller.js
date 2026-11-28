@@ -3,6 +3,14 @@ const { sendSuccess } = require('../utils/ApiResponse');
 const webinarService = require('../services/webinar.service');
 const enrollmentService = require('../services/enrollment.service');
 const ApiError = require('../utils/ApiError');
+const { isAdmin } = require('../middleware/requireAdmin');
+
+// The join link is only for paid students (sent after payment / via /access).
+const publicView = (req, webinar) => {
+  const obj = webinar.toObject ? webinar.toObject() : { ...webinar };
+  if (!isAdmin(req)) delete obj.meetingLink;
+  return obj;
+};
 
 const createWebinar = asyncHandler(async (req, res) => {
   const webinar = await webinarService.createWebinar(req.body);
@@ -17,12 +25,14 @@ const getWebinars = asyncHandler(async (req, res) => {
   }
 
   const webinars = await webinarService.getWebinars(filter);
-  sendSuccess(res, 200, 'Webinars fetched successfully', { webinars });
+  sendSuccess(res, 200, 'Webinars fetched successfully', {
+    webinars: webinars.map((w) => publicView(req, w)),
+  });
 });
 
 const getWebinarById = asyncHandler(async (req, res) => {
   const webinar = await webinarService.getWebinarById(req.params.id);
-  sendSuccess(res, 200, 'Webinar fetched successfully', { webinar });
+  sendSuccess(res, 200, 'Webinar fetched successfully', { webinar: publicView(req, webinar) });
 });
 
 const updateWebinar = asyncHandler(async (req, res) => {
